@@ -169,16 +169,22 @@ public class ExchangeRateServlet extends BaseServlet {
     private BigDecimal getRate(HttpServletRequest request) throws IOException {
 
         String requestBody = request.getReader().readLine();
-        String rateString = requestBody.split("=")[1];
 
-        if (rateString == null || rateString.isBlank()) {
+        if (requestBody == null || requestBody.isBlank()) {
             throw new ValidationException("Отсутствует нужное поле формы");
         }
+
+        String[] parts = requestBody.split("=");
+
+        if (parts.length < 2 || parts[1].isBlank()) {
+            throw new ValidationException("Отсутствует нужное поле формы");
+        }
+
+        String rateString = parts[1];
 
         BigDecimal rate;
 
         try {
-
             rate = new BigDecimal(rateString);
 
         } catch (NumberFormatException e) {
@@ -188,6 +194,7 @@ public class ExchangeRateServlet extends BaseServlet {
         if (rate.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ValidationException("Rate должен быть положительным");
         }
+
         return rate;
     }
 }

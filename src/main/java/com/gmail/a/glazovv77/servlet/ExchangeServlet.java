@@ -41,7 +41,7 @@ public class ExchangeServlet extends BaseServlet {
             BigDecimal rate = exchangeService.findExchangeRate(baseCurrency, targetCurrency);
 
             if (rate.compareTo(BigDecimal.ZERO) == 0) {
-                throw new CurrencyNotFoundException("Обменный курс не найден");
+                throw new CurrencyNotFoundException("Exchange rate not found");
             }
 
             ExchangeResponseDto responseDto =
@@ -63,16 +63,23 @@ public class ExchangeServlet extends BaseServlet {
             e.printStackTrace();
             ErrorUtil.sendError(
                     response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "Ошибка сервера");
+                    "Server error");
         }
     }
 
     private BigDecimal parseAmount(String amountString) {
 
         try {
-            return new BigDecimal(amountString);
+            BigDecimal amount = new BigDecimal(amountString);
+
+            if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+                throw new ValidationException("Invalid amount");
+            }
+
+            return amount;
+
         } catch (NumberFormatException e) {
-            throw new ValidationException("Некорректная сумма");
+            throw new ValidationException("Invalid amount");
         }
     }
 
@@ -95,24 +102,24 @@ public class ExchangeServlet extends BaseServlet {
     private void validateParameters(String from, String to, String amountString) {
 
         if (from == null || to == null || amountString == null) {
-            throw new ValidationException("Отсутствуют обязательные параметры");
+            throw new ValidationException("Missing required parameters");
         }
 
         if (from.isBlank() || to.isBlank() || amountString.isBlank()) {
-            throw new ValidationException("Обязательные поля не могут быть пустыми");
+            throw new ValidationException("Required fields cannot be empty");
         }
     }
 
     private void validateCurrencies(String from, String to) {
 
         if (from.equalsIgnoreCase(to)) {
-            throw new ValidationException("Валюты совпадают");
+            throw new ValidationException("Currencies must be different");
         }
     }
 
     private Currency getCurrency(String code) {
         return currencyDao.findByCode(code.toUpperCase())
                 .orElseThrow(
-                        () -> new CurrencyNotFoundException("Валюта не найдена"));
+                        () -> new CurrencyNotFoundException("Currency not found"));
     }
 }

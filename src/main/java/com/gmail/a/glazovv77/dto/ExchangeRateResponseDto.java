@@ -10,5 +10,4 @@ public record ExchangeRateResponseDto(
                     Currency targetCurrency,
                     BigDecimal rate
             ) {
-
 }
