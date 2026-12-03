@@ -1,6 +1,6 @@
 package com.gmail.a.glazovv77.util;
 
-import com.gmail.a.glazovv77.dto.ErrorResponse;
+import com.gmail.a.glazovv77.dto.ErrorResponseDto;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -20,7 +20,7 @@ public class ErrorUtil {
 
         JsonUtil.OBJECT_MAPPER.writeValue(
                 response.getWriter(),
-                new ErrorResponse(message)
+                new ErrorResponseDto(message)
         );
     }
 }

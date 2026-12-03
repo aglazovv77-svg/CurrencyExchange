@@ -1,6 +1,6 @@
 package com.gmail.a.glazovv77.servlet;
 
-import com.gmail.a.glazovv77.dto.ExchangeRateResponse;
+import com.gmail.a.glazovv77.dto.ExchangeRateResponseDto;
 import com.gmail.a.glazovv77.exception.CurrencyNotFoundException;
 import com.gmail.a.glazovv77.exception.ValidationException;
 import com.gmail.a.glazovv77.model.Currency;
@@ -40,7 +40,7 @@ public class ExchangeRateServlet extends BaseServlet {
                     .orElseThrow(
                             () -> new CurrencyNotFoundException("Обменный курс не найден"));
 
-            ExchangeRateResponse responseDto =
+            ExchangeRateResponseDto responseDto =
                     buildResponse(exchangeRate);
             JsonUtil.writeJson(response, responseDto);
 
@@ -93,7 +93,7 @@ public class ExchangeRateServlet extends BaseServlet {
                     .findByCurrencies(baseCurrency.getId(),
                             targetCurrency.getId()).orElseThrow();
 
-            ExchangeRateResponse responseDto =
+            ExchangeRateResponseDto responseDto =
                     buildResponse(updatedExchangeRate);
 
             response.setStatus(HttpServletResponse.SC_OK);
@@ -116,7 +116,7 @@ public class ExchangeRateServlet extends BaseServlet {
         }
     }
 
-    private ExchangeRateResponse buildResponse(ExchangeRate exchangeRate) {
+    private ExchangeRateResponseDto buildResponse(ExchangeRate exchangeRate) {
 
         Currency baseCurrency =
                 currencyDao.findById(exchangeRate.getBaseCurrencyId()).orElseThrow();
@@ -124,7 +124,7 @@ public class ExchangeRateServlet extends BaseServlet {
         Currency targetCurrency =
                 currencyDao.findById(exchangeRate.getTargetCurrencyId()).orElseThrow();
 
-        return new ExchangeRateResponse(
+        return new ExchangeRateResponseDto(
                 exchangeRate.getId(),
                 baseCurrency,
                 targetCurrency,

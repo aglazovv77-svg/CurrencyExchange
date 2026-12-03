@@ -1,6 +1,6 @@
 package com.gmail.a.glazovv77.servlet;
 
-import com.gmail.a.glazovv77.dto.ExchangeRateResponse;
+import com.gmail.a.glazovv77.dto.ExchangeRateResponseDto;
 import com.gmail.a.glazovv77.exception.CurrencyNotFoundException;
 import com.gmail.a.glazovv77.exception.DuplicateResourceException;
 import com.gmail.a.glazovv77.exception.ValidationException;
@@ -30,7 +30,7 @@ public class ExchangeRatesServlet extends BaseServlet {
         try {
 
             List<ExchangeRate> exchangeRates = exchangeRateDao.findAll();
-            List<ExchangeRateResponse> responses = new ArrayList<>();
+            List<ExchangeRateResponseDto> responses = new ArrayList<>();
 
             for (ExchangeRate exchangeRate : exchangeRates) {
                 responses.add(buildResponse(exchangeRate));
@@ -103,7 +103,7 @@ public class ExchangeRatesServlet extends BaseServlet {
                     buildExchangeRate(currencies.baseCurrency(), currencies.targetCurrency(), rate);
 
             ExchangeRate savedExchangeRate = exchangeRateDao.save(exchangeRate);
-            ExchangeRateResponse responseDto = buildResponse(savedExchangeRate);
+            ExchangeRateResponseDto responseDto = buildResponse(savedExchangeRate);
 
             response.setStatus(HttpServletResponse.SC_CREATED);
             JsonUtil.writeJson(response, responseDto);
@@ -126,7 +126,7 @@ public class ExchangeRatesServlet extends BaseServlet {
         }
     }
 
-    private ExchangeRateResponse buildResponse(ExchangeRate exchangeRate) {
+    private ExchangeRateResponseDto buildResponse(ExchangeRate exchangeRate) {
 
         Currency baseCurrency =
                 currencyDao.findById(exchangeRate.getBaseCurrencyId()).orElseThrow();
@@ -134,7 +134,7 @@ public class ExchangeRatesServlet extends BaseServlet {
         Currency targetCurrency =
                 currencyDao.findById(exchangeRate.getTargetCurrencyId()).orElseThrow();
 
-        return new ExchangeRateResponse(
+        return new ExchangeRateResponseDto(
                 exchangeRate.getId(),
                 baseCurrency,
                 targetCurrency,

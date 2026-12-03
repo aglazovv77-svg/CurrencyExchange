@@ -1,6 +1,6 @@
 package com.gmail.a.glazovv77.servlet;
 
-import com.gmail.a.glazovv77.dto.ExchangeResponse;
+import com.gmail.a.glazovv77.dto.ExchangeResponseDto;
 import com.gmail.a.glazovv77.exception.CurrencyNotFoundException;
 import com.gmail.a.glazovv77.exception.ValidationException;
 import com.gmail.a.glazovv77.model.Currency;
@@ -44,7 +44,7 @@ public class ExchangeServlet extends BaseServlet {
                 throw new CurrencyNotFoundException("Обменный курс не найден");
             }
 
-            ExchangeResponse responseDto =
+            ExchangeResponseDto responseDto =
                     buildExchangeResponse(baseCurrency, targetCurrency, amount, rate);
 
             JsonUtil.writeJson(response, responseDto);
@@ -76,7 +76,7 @@ public class ExchangeServlet extends BaseServlet {
         }
     }
 
-    private ExchangeResponse buildExchangeResponse(
+    private ExchangeResponseDto buildExchangeResponse(
             Currency baseCurrency, Currency targetCurrency, BigDecimal amount, BigDecimal rate) {
 
         BigDecimal convertedAmount = amount.multiply(rate);
@@ -84,7 +84,7 @@ public class ExchangeServlet extends BaseServlet {
         amount = amount.setScale(MONEY_SCALE, RoundingMode.HALF_UP);
         convertedAmount = convertedAmount.setScale(MONEY_SCALE, RoundingMode.HALF_UP);
 
-        return new ExchangeResponse(
+        return new ExchangeResponseDto(
                 baseCurrency,
                 targetCurrency,
                 rate,
