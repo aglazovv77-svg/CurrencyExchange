@@ -53,7 +53,7 @@ public class ConnectionManager {
 
             hikariConfig.setJdbcUrl(url);
             hikariConfig.setDriverClassName("org.sqlite.JDBC");
-            hikariConfig.setMaximumPoolSize(5);
+            hikariConfig.setMaximumPoolSize(1);
 
             HIKARI_DATA_SOURCE = new HikariDataSource(hikariConfig);
 
