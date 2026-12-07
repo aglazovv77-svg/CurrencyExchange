@@ -1,8 +1,10 @@
 package com.gmail.a.glazovv77.servlet;
 
+import com.gmail.a.glazovv77.dto.CurrencyResponseDto;
 import com.gmail.a.glazovv77.dto.ErrorResponseDto;
 import com.gmail.a.glazovv77.exception.DuplicateResourceException;
 import com.gmail.a.glazovv77.exception.ValidationException;
+import com.gmail.a.glazovv77.mapper.CurrencyMapper;
 import com.gmail.a.glazovv77.model.Currency;
 import com.gmail.a.glazovv77.util.JsonUtil;
 
@@ -21,7 +23,13 @@ public class CurrenciesServlet extends BaseServlet {
 
         try {
             List<Currency> currencies = currencyDao.findAll();
-            JsonUtil.writeJson(response, currencies);
+
+            List<CurrencyResponseDto> currencyResponseDtos =
+                    currencies.stream()
+                            .map(CurrencyMapper::toDto)
+                            .toList();
+
+            JsonUtil.writeJson(response, currencyResponseDtos);
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -63,10 +71,11 @@ public class CurrenciesServlet extends BaseServlet {
             }
 
             Currency currency = buildCurrency(code, name, sign);
-
             Currency savedCurrency = currencyDao.save(currency);
+
             response.setStatus(HttpServletResponse.SC_CREATED);
-            JsonUtil.writeJson(response, savedCurrency);
+
+            JsonUtil.writeJson(response, CurrencyMapper.toDto(savedCurrency));
 
         } catch (ValidationException e) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);

@@ -4,6 +4,7 @@ import com.gmail.a.glazovv77.dto.ErrorResponseDto;
 import com.gmail.a.glazovv77.dto.ExchangeResponseDto;
 import com.gmail.a.glazovv77.exception.ResourceNotFoundException;
 import com.gmail.a.glazovv77.exception.ValidationException;
+import com.gmail.a.glazovv77.mapper.CurrencyMapper;
 import com.gmail.a.glazovv77.model.Currency;
 import com.gmail.a.glazovv77.util.JsonUtil;
 
@@ -98,8 +99,8 @@ public class ExchangeServlet extends BaseServlet {
         convertedAmount = convertedAmount.setScale(MONEY_SCALE, RoundingMode.HALF_UP);
 
         return new ExchangeResponseDto(
-                baseCurrency,
-                targetCurrency,
+                CurrencyMapper.toDto(baseCurrency),
+                CurrencyMapper.toDto(targetCurrency),
                 rate,
                 amount,
                 convertedAmount);

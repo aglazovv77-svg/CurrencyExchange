@@ -3,6 +3,7 @@ package com.gmail.a.glazovv77.servlet;
 import com.gmail.a.glazovv77.dto.ErrorResponseDto;
 import com.gmail.a.glazovv77.exception.ResourceNotFoundException;
 import com.gmail.a.glazovv77.exception.ValidationException;
+import com.gmail.a.glazovv77.mapper.CurrencyMapper;
 import com.gmail.a.glazovv77.model.Currency;
 import com.gmail.a.glazovv77.util.JsonUtil;
 
@@ -21,10 +22,11 @@ public class CurrencyServlet extends BaseServlet {
 
         try {
             String code = getCurrencyCode(request);
+
             Currency currency = currencyDao.findByCode(code)
                     .orElseThrow(() -> new ResourceNotFoundException("Валюта не найдена"));
 
-            JsonUtil.writeJson(response, currency);
+            JsonUtil.writeJson(response, CurrencyMapper.toDto(currency));
 
         } catch (ValidationException e) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);

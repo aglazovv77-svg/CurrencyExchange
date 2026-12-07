@@ -4,6 +4,7 @@ import com.gmail.a.glazovv77.dto.ErrorResponseDto;
 import com.gmail.a.glazovv77.dto.ExchangeRateResponseDto;
 import com.gmail.a.glazovv77.exception.ResourceNotFoundException;
 import com.gmail.a.glazovv77.exception.ValidationException;
+import com.gmail.a.glazovv77.mapper.CurrencyMapper;
 import com.gmail.a.glazovv77.model.Currency;
 import com.gmail.a.glazovv77.model.CurrencyPair;
 import com.gmail.a.glazovv77.model.ExchangeRate;
@@ -143,8 +144,8 @@ public class ExchangeRateServlet extends BaseServlet {
 
         return new ExchangeRateResponseDto(
                 exchangeRate.getId(),
-                baseCurrency,
-                targetCurrency,
+                CurrencyMapper.toDto(baseCurrency),
+                CurrencyMapper.toDto(targetCurrency),
                 exchangeRate.getRate()
         );
     }

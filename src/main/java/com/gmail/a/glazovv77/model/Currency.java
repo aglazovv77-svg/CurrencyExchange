@@ -1,14 +1,5 @@
 package com.gmail.a.glazovv77.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-
-@JsonPropertyOrder({
-        "id",
-        "name",
-        "code",
-        "sign"
-})
 public class Currency {
 
     private Long id;
@@ -44,7 +35,6 @@ public class Currency {
         this.code = code;
     }
 
-    @JsonProperty("name")
     public String getFullName() {
         return fullName;
     }
