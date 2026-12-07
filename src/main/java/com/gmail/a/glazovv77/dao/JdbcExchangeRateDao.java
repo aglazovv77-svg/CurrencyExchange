@@ -1,7 +1,7 @@
 package com.gmail.a.glazovv77.dao;
 
 import com.gmail.a.glazovv77.model.ExchangeRate;
-import com.gmail.a.glazovv77.util.ConnectionManager;
+import com.gmail.a.glazovv77.config.ConnectionManager;
 
 import java.math.BigDecimal;
 import java.sql.*;

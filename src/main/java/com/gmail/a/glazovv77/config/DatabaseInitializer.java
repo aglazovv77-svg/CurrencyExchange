@@ -1,4 +1,4 @@
-package com.gmail.a.glazovv77.util;
+package com.gmail.a.glazovv77.config;
 
 import java.io.IOException;
 import java.io.InputStream;

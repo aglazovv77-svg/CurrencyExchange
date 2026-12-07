@@ -5,8 +5,8 @@ import com.gmail.a.glazovv77.dao.ExchangeRateDao;
 import com.gmail.a.glazovv77.dao.JdbcCurrencyDao;
 import com.gmail.a.glazovv77.dao.JdbcExchangeRateDao;
 import com.gmail.a.glazovv77.service.ExchangeService;
-import com.gmail.a.glazovv77.util.ConnectionManager;
-import com.gmail.a.glazovv77.util.DatabaseInitializer;
+import com.gmail.a.glazovv77.config.ConnectionManager;
+import com.gmail.a.glazovv77.config.DatabaseInitializer;
 
 import javax.servlet.ServletContext;
 import javax.servlet.ServletContextEvent;

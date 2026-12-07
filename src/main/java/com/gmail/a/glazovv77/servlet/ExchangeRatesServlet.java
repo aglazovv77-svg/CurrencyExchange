@@ -1,5 +1,6 @@
 package com.gmail.a.glazovv77.servlet;
 
+import com.gmail.a.glazovv77.dto.ErrorResponseDto;
 import com.gmail.a.glazovv77.dto.ExchangeRateResponseDto;
 import com.gmail.a.glazovv77.exception.CurrencyNotFoundException;
 import com.gmail.a.glazovv77.exception.DuplicateResourceException;
@@ -7,7 +8,6 @@ import com.gmail.a.glazovv77.exception.ValidationException;
 import com.gmail.a.glazovv77.model.Currency;
 import com.gmail.a.glazovv77.model.CurrencyPair;
 import com.gmail.a.glazovv77.model.ExchangeRate;
-import com.gmail.a.glazovv77.util.ErrorUtil;
 import com.gmail.a.glazovv77.util.JsonUtil;
 
 import javax.servlet.annotation.WebServlet;
@@ -39,12 +39,12 @@ public class ExchangeRatesServlet extends BaseServlet {
             JsonUtil.writeJson(response, responses);
 
         } catch (Exception e) {
-
             e.printStackTrace();
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
 
-            ErrorUtil.sendError(
-                    response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "Ошибка сервера");
+            JsonUtil.writeJson(
+                    response,
+                    new ErrorResponseDto("Ошибка сервера"));
         }
     }
 
@@ -109,20 +109,33 @@ public class ExchangeRatesServlet extends BaseServlet {
             JsonUtil.writeJson(response, responseDto);
 
         } catch (ValidationException e) {
-            ErrorUtil.sendError(response, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+
+            JsonUtil.writeJson(
+                    response,
+                    new ErrorResponseDto(e.getMessage()));
 
         } catch (CurrencyNotFoundException e) {
-            ErrorUtil.sendError(response, HttpServletResponse.SC_NOT_FOUND, e.getMessage());
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+
+            JsonUtil.writeJson(
+                    response,
+                    new ErrorResponseDto("Ошибка сервера"));
 
         } catch (DuplicateResourceException e) {
-            ErrorUtil.sendError(response, HttpServletResponse.SC_CONFLICT, e.getMessage());
+            response.setStatus(HttpServletResponse.SC_CONFLICT);
+
+            JsonUtil.writeJson(
+                    response,
+                    new ErrorResponseDto(e.getMessage()));
 
         } catch (Exception e) {
             e.printStackTrace();
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
 
-            ErrorUtil.sendError(
-                    response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "Ошибка сервера");
+            JsonUtil.writeJson(
+                    response,
+                    new ErrorResponseDto("Ошибка сервера"));
         }
     }
 

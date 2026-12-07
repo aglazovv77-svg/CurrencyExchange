@@ -1,10 +1,10 @@
 package com.gmail.a.glazovv77.servlet;
 
+import com.gmail.a.glazovv77.dto.ErrorResponseDto;
 import com.gmail.a.glazovv77.dto.ExchangeResponseDto;
 import com.gmail.a.glazovv77.exception.CurrencyNotFoundException;
 import com.gmail.a.glazovv77.exception.ValidationException;
 import com.gmail.a.glazovv77.model.Currency;
-import com.gmail.a.glazovv77.util.ErrorUtil;
 import com.gmail.a.glazovv77.util.JsonUtil;
 
 import javax.servlet.annotation.WebServlet;
@@ -41,7 +41,7 @@ public class ExchangeServlet extends BaseServlet {
             BigDecimal rate = exchangeService.findExchangeRate(baseCurrency, targetCurrency);
 
             if (rate.compareTo(BigDecimal.ZERO) == 0) {
-                throw new CurrencyNotFoundException("Exchange rate not found");
+                throw new CurrencyNotFoundException("Обменный курс не найден");
             }
 
             ExchangeResponseDto responseDto =
@@ -50,20 +50,26 @@ public class ExchangeServlet extends BaseServlet {
             JsonUtil.writeJson(response, responseDto);
 
         } catch (ValidationException e) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
 
-            ErrorUtil.sendError(
-                    response, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
+            JsonUtil.writeJson(
+                    response,
+                    new ErrorResponseDto(e.getMessage()));
 
         } catch (CurrencyNotFoundException e) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
 
-            ErrorUtil.sendError(
-                    response, HttpServletResponse.SC_NOT_FOUND, e.getMessage());
+            JsonUtil.writeJson(
+                    response,
+                    new ErrorResponseDto(e.getMessage()));
 
         } catch (Exception e) {
             e.printStackTrace();
-            ErrorUtil.sendError(
-                    response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "Server error");
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+
+            JsonUtil.writeJson(
+                    response,
+                    new ErrorResponseDto("Ошибка сервера"));
         }
     }
 
@@ -72,14 +78,14 @@ public class ExchangeServlet extends BaseServlet {
         try {
             BigDecimal amount = new BigDecimal(amountString);
 
-            if (amount.compareTo(BigDecimal.ZERO) <= 0) {
-                throw new ValidationException("Invalid amount");
+            if (amount.compareTo(BigDecimal.ZERO) < 0) {
+                throw new ValidationException("Некорректная сумма");
             }
 
             return amount;
 
         } catch (NumberFormatException e) {
-            throw new ValidationException("Invalid amount");
+            throw new ValidationException("Некорректная сумма");
         }
     }
 
@@ -102,24 +108,24 @@ public class ExchangeServlet extends BaseServlet {
     private void validateParameters(String from, String to, String amountString) {
 
         if (from == null || to == null || amountString == null) {
-            throw new ValidationException("Missing required parameters");
+            throw new ValidationException("Отсутствуют обязательные параметры");
         }
 
         if (from.isBlank() || to.isBlank() || amountString.isBlank()) {
-            throw new ValidationException("Required fields cannot be empty");
+            throw new ValidationException("Обязательные поля не могут быть пустыми");
         }
     }
 
     private void validateCurrencies(String from, String to) {
 
         if (from.equalsIgnoreCase(to)) {
-            throw new ValidationException("Currencies must be different");
+            throw new ValidationException("Валюты должны быть разными");
         }
     }
 
     private Currency getCurrency(String code) {
         return currencyDao.findByCode(code.toUpperCase())
                 .orElseThrow(
-                        () -> new CurrencyNotFoundException("Currency not found"));
+                        () -> new CurrencyNotFoundException("Валюта не найдена"));
     }
 }

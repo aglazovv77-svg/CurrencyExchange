@@ -7,7 +7,7 @@ import java.io.IOException;
 
 public final class JsonUtil {
 
-    public static final ObjectMapper OBJECT_MAPPER =
+    private static final ObjectMapper OBJECT_MAPPER =
             new ObjectMapper();
 
     private JsonUtil() {

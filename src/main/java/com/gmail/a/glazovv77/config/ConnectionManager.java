@@ -1,4 +1,4 @@
-package com.gmail.a.glazovv77.util;
+package com.gmail.a.glazovv77.config;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
@@ -14,7 +14,7 @@ import java.util.Properties;
 public class ConnectionManager {
 
     private static final Properties PROPERTIES = new Properties();
-    public static final HikariDataSource HIKARI_DATA_SOURCE;
+    private static final HikariDataSource HIKARI_DATA_SOURCE;
 
     static {
 
