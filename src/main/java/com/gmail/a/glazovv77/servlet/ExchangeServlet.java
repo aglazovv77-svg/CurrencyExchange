@@ -2,7 +2,7 @@ package com.gmail.a.glazovv77.servlet;
 
 import com.gmail.a.glazovv77.dto.ErrorResponseDto;
 import com.gmail.a.glazovv77.dto.ExchangeResponseDto;
-import com.gmail.a.glazovv77.exception.CurrencyNotFoundException;
+import com.gmail.a.glazovv77.exception.ResourceNotFoundException;
 import com.gmail.a.glazovv77.exception.ValidationException;
 import com.gmail.a.glazovv77.model.Currency;
 import com.gmail.a.glazovv77.util.JsonUtil;
@@ -41,7 +41,7 @@ public class ExchangeServlet extends BaseServlet {
             BigDecimal rate = exchangeService.findExchangeRate(baseCurrency, targetCurrency);
 
             if (rate.compareTo(BigDecimal.ZERO) == 0) {
-                throw new CurrencyNotFoundException("Обменный курс не найден");
+                throw new ResourceNotFoundException("Обменный курс не найден");
             }
 
             ExchangeResponseDto responseDto =
@@ -56,7 +56,7 @@ public class ExchangeServlet extends BaseServlet {
                     response,
                     new ErrorResponseDto(e.getMessage()));
 
-        } catch (CurrencyNotFoundException e) {
+        } catch (ResourceNotFoundException e) {
             response.setStatus(HttpServletResponse.SC_NOT_FOUND);
 
             JsonUtil.writeJson(
@@ -126,6 +126,6 @@ public class ExchangeServlet extends BaseServlet {
     private Currency getCurrency(String code) {
         return currencyDao.findByCode(code.toUpperCase())
                 .orElseThrow(
-                        () -> new CurrencyNotFoundException("Валюта не найдена"));
+                        () -> new ResourceNotFoundException("Валюта не найдена"));
     }
 }

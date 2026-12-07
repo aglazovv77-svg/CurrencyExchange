@@ -2,7 +2,7 @@ package com.gmail.a.glazovv77.servlet;
 
 import com.gmail.a.glazovv77.dto.ErrorResponseDto;
 import com.gmail.a.glazovv77.dto.ExchangeRateResponseDto;
-import com.gmail.a.glazovv77.exception.CurrencyNotFoundException;
+import com.gmail.a.glazovv77.exception.ResourceNotFoundException;
 import com.gmail.a.glazovv77.exception.ValidationException;
 import com.gmail.a.glazovv77.model.Currency;
 import com.gmail.a.glazovv77.model.CurrencyPair;
@@ -37,7 +37,7 @@ public class ExchangeRateServlet extends BaseServlet {
                             baseCurrency.getId(),
                             targetCurrency.getId())
                     .orElseThrow(
-                            () -> new CurrencyNotFoundException("Обменный курс не найден"));
+                            () -> new ResourceNotFoundException("Обменный курс не найден"));
 
             ExchangeRateResponseDto responseDto =
                     buildResponse(exchangeRate);
@@ -51,7 +51,7 @@ public class ExchangeRateServlet extends BaseServlet {
                     new ErrorResponseDto(e.getMessage())
             );
 
-        } catch (CurrencyNotFoundException e) {
+        } catch (ResourceNotFoundException e) {
             response.setStatus(HttpServletResponse.SC_NOT_FOUND);
 
             JsonUtil.writeJson(
@@ -93,7 +93,7 @@ public class ExchangeRateServlet extends BaseServlet {
 
             exchangeRateDao.findByCurrencies(baseCurrency.getId(), targetCurrency.getId())
                     .orElseThrow(
-                            () -> new CurrencyNotFoundException("Валютная пара отсутствует в базе"));
+                            () -> new ResourceNotFoundException("Валютная пара отсутствует в базе"));
 
             exchangeRateDao.updateRate(baseCurrency.getId(),
                     targetCurrency.getId(),
@@ -116,7 +116,7 @@ public class ExchangeRateServlet extends BaseServlet {
                     response,
                     new ErrorResponseDto(e.getMessage()));
 
-        } catch (CurrencyNotFoundException e) {
+        } catch (ResourceNotFoundException e) {
             response.setStatus(HttpServletResponse.SC_NOT_FOUND);
 
             JsonUtil.writeJson(
@@ -161,7 +161,7 @@ public class ExchangeRateServlet extends BaseServlet {
                 currencyDao.findByCode(targetCode);
 
         if (baseCurrency.isEmpty() || targetCurrency.isEmpty()) {
-            throw new CurrencyNotFoundException("Валюта не найдена");
+            throw new ResourceNotFoundException("Валюта не найдена");
         }
         return new CurrencyPair(baseCurrency.get(), targetCurrency.get());
     }

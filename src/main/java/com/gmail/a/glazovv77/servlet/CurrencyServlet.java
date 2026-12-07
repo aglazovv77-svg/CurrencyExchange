@@ -1,7 +1,7 @@
 package com.gmail.a.glazovv77.servlet;
 
 import com.gmail.a.glazovv77.dto.ErrorResponseDto;
-import com.gmail.a.glazovv77.exception.CurrencyNotFoundException;
+import com.gmail.a.glazovv77.exception.ResourceNotFoundException;
 import com.gmail.a.glazovv77.exception.ValidationException;
 import com.gmail.a.glazovv77.model.Currency;
 import com.gmail.a.glazovv77.util.JsonUtil;
@@ -22,7 +22,7 @@ public class CurrencyServlet extends BaseServlet {
         try {
             String code = getCurrencyCode(request);
             Currency currency = currencyDao.findByCode(code)
-                    .orElseThrow(() -> new CurrencyNotFoundException("Валюта не найдена"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Валюта не найдена"));
 
             JsonUtil.writeJson(response, currency);
 
@@ -33,7 +33,7 @@ public class CurrencyServlet extends BaseServlet {
                     response,
                     new ErrorResponseDto(e.getMessage()));
 
-        } catch (CurrencyNotFoundException e) {
+        } catch (ResourceNotFoundException e) {
             response.setStatus(HttpServletResponse.SC_NOT_FOUND);
 
             JsonUtil.writeJson(
@@ -55,17 +55,13 @@ public class CurrencyServlet extends BaseServlet {
         String pathInfo = request.getPathInfo();
 
         if (pathInfo == null || pathInfo.equals("/")) {
-            throw new ValidationException(
-                    "Код валюты отсутствует в адресе"
-            );
+            throw new ValidationException("Код валюты отсутствует в адресе");
         }
 
         String code = pathInfo.substring(1).toUpperCase();
 
         if (!code.matches("[A-Z]{3}")) {
-            throw new ValidationException(
-                    "Код валюты должен состоять из 3 латинских букв"
-            );
+            throw new ValidationException("Код валюты должен состоять из 3 латинских букв");
         }
         return code;
     }

@@ -2,7 +2,7 @@ package com.gmail.a.glazovv77.servlet;
 
 import com.gmail.a.glazovv77.dto.ErrorResponseDto;
 import com.gmail.a.glazovv77.dto.ExchangeRateResponseDto;
-import com.gmail.a.glazovv77.exception.CurrencyNotFoundException;
+import com.gmail.a.glazovv77.exception.ResourceNotFoundException;
 import com.gmail.a.glazovv77.exception.DuplicateResourceException;
 import com.gmail.a.glazovv77.exception.ValidationException;
 import com.gmail.a.glazovv77.model.Currency;
@@ -115,7 +115,7 @@ public class ExchangeRatesServlet extends BaseServlet {
                     response,
                     new ErrorResponseDto(e.getMessage()));
 
-        } catch (CurrencyNotFoundException e) {
+        } catch (ResourceNotFoundException e) {
             response.setStatus(HttpServletResponse.SC_NOT_FOUND);
 
             JsonUtil.writeJson(
@@ -178,7 +178,7 @@ public class ExchangeRatesServlet extends BaseServlet {
                 currencyDao.findByCode(targetCurrencyCode);
 
         if (baseCurrency.isEmpty() || targetCurrency.isEmpty()) {
-            throw new CurrencyNotFoundException("Одна или обе валюты отсутствуют в базе");
+            throw new ResourceNotFoundException("Одна или обе валюты отсутствуют в базе");
         }
         return new CurrencyPair(baseCurrency.get(), targetCurrency.get());
     }
