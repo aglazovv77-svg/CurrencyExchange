@@ -102,13 +102,6 @@ public class CurrenciesServlet extends BaseServlet {
     }
 
     private Currency buildCurrency(String code, String name, String sign) {
-
-        Currency currency = new Currency();
-
-        currency.setCode(code);
-        currency.setFullName(name);
-        currency.setSign(sign);
-
-        return currency;
+        return new Currency(null, code, name, sign);
     }
 }

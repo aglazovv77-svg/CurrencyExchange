@@ -11,14 +11,11 @@ import java.util.Optional;
 
 public class JdbcExchangeRateDao implements ExchangeRateDao {
 
-    private static final String FIND_ALL =
-            "SELECT * FROM exchange_rates";
+    private static final String FIND_ALL = "SELECT * FROM exchange_rates";
 
-    private static final String FIND_BY_CURRENCIES =
-            "SELECT *" +
-                    "        FROM exchange_rates " +
-                    "        WHERE base_currency_id = ? " +
-                    "          AND target_currency_id = ?";
+    private static final String FIND_BY_CURRENCIES = " SELECT * FROM exchange_rates " +
+            "          WHERE base_currency_id = ? " +
+            "          AND target_currency_id = ?";
 
     private static final String SAVE =
             "INSERT INTO exchange_rates" +
@@ -103,15 +100,17 @@ public class JdbcExchangeRateDao implements ExchangeRateDao {
 
             preparedStatement.executeUpdate();
 
-            ResultSet generatedKeys = preparedStatement.getGeneratedKeys();
+            try(ResultSet generatedKeys = preparedStatement.getGeneratedKeys()) {
 
-            if (!generatedKeys.next()) {
-                throw new RuntimeException("Failed to retrieve generated id");
+                if (!generatedKeys.next()) {
+                    throw new RuntimeException("Failed to retrieve generated id");
+                }
+                return new ExchangeRate(
+                        generatedKeys.getLong(1),
+                        entity.getBaseCurrencyId(),
+                        entity.getTargetCurrencyId(),
+                        entity.getRate());
             }
-
-            entity.setId(generatedKeys.getLong(1));
-
-            return entity;
 
         } catch (SQLException e) {
             throw new RuntimeException(e);

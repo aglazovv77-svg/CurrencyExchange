@@ -157,20 +157,11 @@ public class ExchangeRatesServlet extends BaseServlet {
     }
 
     private ExchangeRate buildExchangeRate(Currency baseCurrency,
-                                           Currency targetCurrency,
-                                           BigDecimal rate) {
-
-        ExchangeRate exchangeRate = new ExchangeRate();
-
-        exchangeRate.setBaseCurrencyId(baseCurrency.getId());
-        exchangeRate.setTargetCurrencyId(targetCurrency.getId());
-        exchangeRate.setRate(rate);
-
-        return exchangeRate;
+                                           Currency targetCurrency, BigDecimal rate) {
+        return new ExchangeRate(null, baseCurrency.getId(), targetCurrency.getId(), rate);
     }
 
-    private CurrencyPair getCurrencies(String baseCurrencyCode,
-                                       String targetCurrencyCode) {
+    private CurrencyPair getCurrencies(String baseCurrencyCode, String targetCurrencyCode) {
 
         Optional<Currency> baseCurrency =
                 currencyDao.findByCode(baseCurrencyCode);

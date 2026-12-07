@@ -10,17 +10,10 @@ import java.util.Optional;
 
 public class JdbcCurrencyDao implements CurrencyDao {
 
-    private static final String FIND_ALL =
-            "SELECT * FROM currencies";
-
-    private static final String FIND_BY_CODE =
-            "SELECT * FROM currencies WHERE code = ?";
-
-    private static final String SAVE =
-            "INSERT INTO currencies (code, full_name, sign) VALUES (?, ?, ?)";
-
-    public static final String FIND_BY_ID =
-            "SELECT * FROM currencies WHERE id = ?";
+    private static final String FIND_ALL = "SELECT * FROM currencies";
+    private static final String FIND_BY_CODE = "SELECT * FROM currencies WHERE code = ?";
+    private static final String SAVE = "INSERT INTO currencies (code, full_name, sign) VALUES (?, ?, ?)";
+    public static final String FIND_BY_ID = "SELECT * FROM currencies WHERE id = ?";
 
     @Override
     public List<Currency> findAll() {
@@ -83,9 +76,12 @@ public class JdbcCurrencyDao implements CurrencyDao {
                 if (!generatedKeys.next()) {
                     throw new RuntimeException("Failed to retrieve generated id");
                 }
-                entity.setId(generatedKeys.getLong(1));
+                return new Currency(
+                        generatedKeys.getLong(1),
+                        entity.getCode(),
+                        entity.getFullName(),
+                        entity.getSign());
             }
-            return entity;
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
