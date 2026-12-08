@@ -92,20 +92,10 @@ public class ExchangeRateServlet extends BaseServlet {
             Currency baseCurrency = currencies.baseCurrency();
             Currency targetCurrency = currencies.targetCurrency();
 
-            exchangeRateDao.findByCurrencies(baseCurrency.getId(), targetCurrency.getId())
-                    .orElseThrow(
-                            () -> new ResourceNotFoundException("Валютная пара отсутствует в базе"));
-
-            exchangeRateDao.updateRate(baseCurrency.getId(),
-                    targetCurrency.getId(),
-                    rate);
-
-            ExchangeRate updatedExchangeRate = exchangeRateDao
-                    .findByCurrencies(baseCurrency.getId(),
-                            targetCurrency.getId()).orElseThrow();
-
-            ExchangeRateResponseDto responseDto =
-                    buildResponse(updatedExchangeRate);
+            exchangeRateDao.updateRate(baseCurrency.getId(), targetCurrency.getId(), rate);
+            ExchangeRate updatedExchangeRate =
+                    exchangeRateDao.findByCurrencies(baseCurrency.getId(), targetCurrency.getId()).orElseThrow();
+            ExchangeRateResponseDto responseDto = buildResponse(updatedExchangeRate);
 
             response.setStatus(HttpServletResponse.SC_OK);
             JsonUtil.writeJson(response, responseDto);
@@ -136,16 +126,10 @@ public class ExchangeRateServlet extends BaseServlet {
 
     private ExchangeRateResponseDto buildResponse(ExchangeRate exchangeRate) {
 
-        Currency baseCurrency =
-                currencyDao.findById(exchangeRate.getBaseCurrencyId()).orElseThrow();
-
-        Currency targetCurrency =
-                currencyDao.findById(exchangeRate.getTargetCurrencyId()).orElseThrow();
-
         return new ExchangeRateResponseDto(
                 exchangeRate.getId(),
-                CurrencyMapper.toDto(baseCurrency),
-                CurrencyMapper.toDto(targetCurrency),
+                CurrencyMapper.toDto(exchangeRate.getBaseCurrency()),
+                CurrencyMapper.toDto(exchangeRate.getTargetCurrency()),
                 exchangeRate.getRate()
         );
     }

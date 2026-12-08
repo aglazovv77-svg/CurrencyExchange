@@ -142,23 +142,22 @@ public class ExchangeRatesServlet extends BaseServlet {
 
     private ExchangeRateResponseDto buildResponse(ExchangeRate exchangeRate) {
 
-        Currency baseCurrency =
-                currencyDao.findById(exchangeRate.getBaseCurrencyId()).orElseThrow();
-
-        Currency targetCurrency =
-                currencyDao.findById(exchangeRate.getTargetCurrencyId()).orElseThrow();
-
         return new ExchangeRateResponseDto(
                 exchangeRate.getId(),
-                CurrencyMapper.toDto(baseCurrency),
-                CurrencyMapper.toDto(targetCurrency),
+                CurrencyMapper.toDto(exchangeRate.getBaseCurrency()),
+                CurrencyMapper.toDto(exchangeRate.getTargetCurrency()),
                 exchangeRate.getRate()
         );
     }
 
     private ExchangeRate buildExchangeRate(Currency baseCurrency,
-                                           Currency targetCurrency, BigDecimal rate) {
-        return new ExchangeRate(null, baseCurrency.getId(), targetCurrency.getId(), rate);
+                                           Currency targetCurrency,
+                                           BigDecimal rate) {
+        return new ExchangeRate(
+                null,
+                baseCurrency,
+                targetCurrency,
+                rate);
     }
 
     private CurrencyPair getCurrencies(String baseCurrencyCode, String targetCurrencyCode) {

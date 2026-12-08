@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 public class ExchangeRate {
 
     private final Long id;
-    private final Long baseCurrencyId;
-    private final Long targetCurrencyId;
+    private final Currency baseCurrency;
+    private final Currency targetCurrency;
     private final BigDecimal rate;
 }
