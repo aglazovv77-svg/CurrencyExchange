@@ -62,27 +62,14 @@ public class ExchangeRateService {
             targetCurrencyCode = targetCurrencyCode.trim().toUpperCase();
         }
 
-        if (baseCurrencyCode == null || targetCurrencyCode == null || rateString == null
-                || baseCurrencyCode.isBlank() || targetCurrencyCode.isBlank() || rateString.isBlank()) {
-            throw new ValidationException("Отсутствует нужное поле формы");
-        }
+        ValidationUtil.validateRequiredFields(baseCurrencyCode, targetCurrencyCode, rateString);
 
         ValidationUtil.validateCurrencyCode(baseCurrencyCode);
         ValidationUtil.validateCurrencyCode(targetCurrencyCode);
+
         ValidationUtil.validateDifferentCurrencies(baseCurrencyCode, targetCurrencyCode);
 
-        BigDecimal rate;
-
-        try {
-            rate = new BigDecimal(rateString);
-
-        } catch (NumberFormatException e) {
-            throw new ValidationException("Rate должен быть числом");
-        }
-
-        if (rate.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new ValidationException("Rate должен быть положительным");
-        }
+        BigDecimal rate = ValidationUtil.validateRate(rateString);
 
         CurrencyPair currencies = getCurrencies(baseCurrencyCode, targetCurrencyCode);
 

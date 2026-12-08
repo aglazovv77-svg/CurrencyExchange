@@ -9,6 +9,7 @@ import com.gmail.a.glazovv77.exception.ValidationException;
 import com.gmail.a.glazovv77.mapper.CurrencyMapper;
 import com.gmail.a.glazovv77.model.Currency;
 import com.gmail.a.glazovv77.model.ExchangeRate;
+import com.gmail.a.glazovv77.util.ValidationUtil;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -29,10 +30,10 @@ public class ExchangeService {
 
     public ExchangeResponseDto exchange(String from, String to, String amountString) {
 
-        validateParameters(from, to, amountString);
-        validateCurrencies(from, to);
+        ValidationUtil.validateExchangeParameters(from, to, amountString);
+        ValidationUtil.validateDifferentCurrencies(from, to);
 
-        BigDecimal amount = parseAmount(amountString);
+        BigDecimal amount = ValidationUtil.validateAmount(amountString);
 
         Currency baseCurrency = getCurrency(from);
         Currency targetCurrency = getCurrency(to);
@@ -73,21 +74,6 @@ public class ExchangeService {
         throw new ExchangeRateNotFoundException("Обменный курс не найден");
     }
 
-    private BigDecimal parseAmount(String amountString) {
-
-        try {
-            BigDecimal amount = new BigDecimal(amountString);
-
-            if (amount.compareTo(BigDecimal.ZERO) < 0) {
-                throw new ValidationException("Некорректная сумма");
-            }
-            return amount;
-
-        } catch (NumberFormatException e) {
-            throw new ValidationException("Некорректная сумма");
-        }
-    }
-
     private ExchangeResponseDto buildExchangeResponse(
             Currency baseCurrency, Currency targetCurrency, BigDecimal amount, BigDecimal rate) {
 
@@ -102,24 +88,6 @@ public class ExchangeService {
                 rate,
                 amount,
                 convertedAmount);
-    }
-
-    private void validateParameters(String from, String to, String amountString) {
-
-        if (from == null || to == null || amountString == null) {
-            throw new ValidationException("Отсутствуют обязательные параметры");
-        }
-
-        if (from.isBlank() || to.isBlank() || amountString.isBlank()) {
-            throw new ValidationException("Обязательные поля не могут быть пустыми");
-        }
-    }
-
-    private void validateCurrencies(String from, String to) {
-
-        if (from.equalsIgnoreCase(to)) {
-            throw new ValidationException("Валюты должны быть разными");
-        }
     }
 
     private Currency getCurrency(String code) {

@@ -62,15 +62,7 @@ public class CurrencyService {
 
     private void validateCurrency(String code, String name, String sign) {
 
-        if (code == null || name == null || sign == null
-                || code.isBlank()
-                || name.isBlank()
-                || sign.isBlank()) {
-
-            throw new ValidationException("Отсутствует нужное поле формы");
-        }
+        ValidationUtil.validateRequiredFields(code, name, sign);
         ValidationUtil.validateCurrencyCode(code);
     }
-
-
 }

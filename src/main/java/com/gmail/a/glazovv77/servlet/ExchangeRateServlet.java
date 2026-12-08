@@ -3,6 +3,7 @@ package com.gmail.a.glazovv77.servlet;
 import com.gmail.a.glazovv77.dto.ExchangeRateResponseDto;
 import com.gmail.a.glazovv77.exception.ValidationException;
 import com.gmail.a.glazovv77.util.JsonUtil;
+import com.gmail.a.glazovv77.util.ValidationUtil;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -50,18 +51,7 @@ public class ExchangeRateServlet extends BaseServlet {
     private String getPair(HttpServletRequest request) {
 
         String pathInfo = request.getPathInfo();
-
-        if (pathInfo == null) {
-            throw new ValidationException("Коды валют пары отсутствуют в адресе");
-        }
-
-
-        String pair = pathInfo.replace("/", "").toUpperCase();
-
-        if (pair.length() != 6) {
-            throw new ValidationException("Некорректная валютная пара");
-        }
-        return pair;
+        return ValidationUtil.validateCurrencyPair(pathInfo);
     }
 
     private BigDecimal getRate(HttpServletRequest request) throws IOException {
@@ -80,18 +70,6 @@ public class ExchangeRateServlet extends BaseServlet {
 
         String rateString = parts[1];
 
-        BigDecimal rate;
-
-        try {
-            rate = new BigDecimal(rateString);
-
-        } catch (NumberFormatException e) {
-            throw new ValidationException("Rate должен быть числом");
-        }
-
-        if (rate.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new ValidationException("Rate должен быть положительным");
-        }
-        return rate;
+        return ValidationUtil.validateRate(rateString);
     }
 }
