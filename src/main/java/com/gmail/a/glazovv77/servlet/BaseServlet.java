@@ -25,6 +25,7 @@ public abstract class BaseServlet extends HttpServlet {
         currencyDao = (JdbcCurrencyDao) context.getAttribute("currencyDao");
         exchangeRateDao = (JdbcExchangeRateDao) context.getAttribute("exchangeRateDao");
         exchangeService = (ExchangeService)context.getAttribute("exchangeService");
+        currencyService = (CurrencyService)context.getAttribute("currencyService");
         exchangeRateService = (ExchangeRateService)context.getAttribute("exchangeRateService");
     }
 }

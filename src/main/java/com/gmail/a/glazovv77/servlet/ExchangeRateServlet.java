@@ -1,8 +1,6 @@
 package com.gmail.a.glazovv77.servlet;
 
-import com.gmail.a.glazovv77.dto.ErrorResponseDto;
 import com.gmail.a.glazovv77.dto.ExchangeRateResponseDto;
-import com.gmail.a.glazovv77.exception.ResourceNotFoundException;
 import com.gmail.a.glazovv77.exception.ValidationException;
 import com.gmail.a.glazovv77.util.JsonUtil;
 
@@ -20,36 +18,10 @@ public class ExchangeRateServlet extends BaseServlet {
     protected void doGet(HttpServletRequest request,
                          HttpServletResponse response) throws IOException {
 
-        try {
-
             String pair = getPair(request);
+
             ExchangeRateResponseDto responseDto = exchangeRateService.getExchangeRate(pair);
-
             JsonUtil.writeJson(response, responseDto);
-
-        } catch (ValidationException e) {
-            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-
-            JsonUtil.writeJson(
-                    response,
-                    new ErrorResponseDto(e.getMessage())
-            );
-
-        } catch (ResourceNotFoundException e) {
-            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
-
-            JsonUtil.writeJson(
-                    response,
-                    new ErrorResponseDto(e.getMessage()));
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-
-            JsonUtil.writeJson(
-                    response,
-                    new ErrorResponseDto("Ошибка сервера"));
-        }
     }
 
     @Override
@@ -66,8 +38,6 @@ public class ExchangeRateServlet extends BaseServlet {
     private void processPatchRequest(HttpServletRequest request,
                                      HttpServletResponse response) throws IOException {
 
-        try {
-
             String pair = getPair(request);
             BigDecimal rate = getRate(request);
 
@@ -75,29 +45,6 @@ public class ExchangeRateServlet extends BaseServlet {
 
             response.setStatus(HttpServletResponse.SC_OK);
             JsonUtil.writeJson(response, responseDto);
-
-        } catch (ValidationException e) {
-            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-
-            JsonUtil.writeJson(
-                    response,
-                    new ErrorResponseDto(e.getMessage()));
-
-        } catch (ResourceNotFoundException e) {
-            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
-
-            JsonUtil.writeJson(
-                    response,
-                    new ErrorResponseDto(e.getMessage()));
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-
-            JsonUtil.writeJson(
-                    response,
-                    new ErrorResponseDto("Ошибка сервера"));
-        }
     }
 
     private String getPair(HttpServletRequest request) {

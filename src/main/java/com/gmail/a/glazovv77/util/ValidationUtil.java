@@ -22,10 +22,7 @@ public final class ValidationUtil {
         }
     }
 
-    public static void validateDifferentCurrencies(
-            String baseCode,
-            String targetCode
-    ) {
+    public static void validateDifferentCurrencies(String baseCode, String targetCode) {
 
         if (baseCode.equalsIgnoreCase(targetCode)) {
             throw new ValidationException(

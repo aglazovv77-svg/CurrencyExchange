@@ -1,10 +1,9 @@
 package com.gmail.a.glazovv77.servlet;
 
 import com.gmail.a.glazovv77.dto.CurrencyResponseDto;
-import com.gmail.a.glazovv77.dto.ErrorResponseDto;
-import com.gmail.a.glazovv77.exception.ResourceNotFoundException;
 import com.gmail.a.glazovv77.exception.ValidationException;
 import com.gmail.a.glazovv77.util.JsonUtil;
+import com.gmail.a.glazovv77.util.ValidationUtil;
 
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServletRequest;
@@ -19,35 +18,10 @@ public class CurrencyServlet extends BaseServlet {
     protected void doGet(HttpServletRequest request,
                          HttpServletResponse response) throws IOException {
 
-        try {
-
             String code = getCurrencyCode(request);
             CurrencyResponseDto responseDto = currencyService.getCurrencyByCode(code);
 
             JsonUtil.writeJson(response, responseDto);
-
-        } catch (ValidationException e) {
-            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-
-            JsonUtil.writeJson(
-                    response,
-                    new ErrorResponseDto(e.getMessage()));
-
-        } catch (ResourceNotFoundException e) {
-            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
-
-            JsonUtil.writeJson(
-                    response,
-                    new ErrorResponseDto(e.getMessage()));
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-
-            JsonUtil.writeJson(
-                    response,
-                    new ErrorResponseDto("Ошибка сервера"));
-        }
     }
 
     private String getCurrencyCode(HttpServletRequest request) {
@@ -59,10 +33,8 @@ public class CurrencyServlet extends BaseServlet {
         }
 
         String code = pathInfo.substring(1).toUpperCase();
+        ValidationUtil.validateCurrencyCode(code);
 
-        if (!code.matches("[A-Z]{3}")) {
-            throw new ValidationException("Код валюты должен состоять из 3 латинских букв");
-        }
         return code;
     }
 }
