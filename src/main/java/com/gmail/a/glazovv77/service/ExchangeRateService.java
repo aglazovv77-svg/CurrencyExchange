@@ -54,11 +54,11 @@ public class ExchangeRateService {
                                                       String targetCurrencyCode, String rateString) {
 
         if (baseCurrencyCode != null) {
-            baseCurrencyCode = baseCurrencyCode.trim().toUpperCase();
+            baseCurrencyCode = baseCurrencyCode.trim();
         }
 
         if (targetCurrencyCode != null) {
-            targetCurrencyCode = targetCurrencyCode.trim().toUpperCase();
+            targetCurrencyCode = targetCurrencyCode.trim();
         }
 
         ValidationUtil.validateRequiredFields(baseCurrencyCode, targetCurrencyCode, rateString);

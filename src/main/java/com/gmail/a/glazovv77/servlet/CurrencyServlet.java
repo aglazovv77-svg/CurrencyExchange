@@ -32,7 +32,7 @@ public class CurrencyServlet extends BaseServlet {
             throw new ValidationException("Код валюты отсутствует в адресе");
         }
 
-        String code = pathInfo.substring(1).toUpperCase();
+        String code = pathInfo.substring(1);
         ValidationUtil.validateCurrencyCode(code);
 
         return code;

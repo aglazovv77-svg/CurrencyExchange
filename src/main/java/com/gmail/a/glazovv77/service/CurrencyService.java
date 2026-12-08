@@ -56,7 +56,7 @@ public class CurrencyService {
         if (code == null) {
             return null;
         }
-        return code.trim().toUpperCase();
+        return code.trim();
     }
 
     private void validateCurrency(String code, String name, String sign) {

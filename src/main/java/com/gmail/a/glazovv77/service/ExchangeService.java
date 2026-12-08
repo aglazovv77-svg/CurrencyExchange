@@ -94,7 +94,7 @@ public class ExchangeService {
     }
 
     private Currency getCurrency(String code) {
-        return currencyDao.findByCode(code.toUpperCase()).orElseThrow(
+        return currencyDao.findByCode(code).orElseThrow(
                         () -> new ResourceNotFoundException("Валюта не найдена"));
     }
 
