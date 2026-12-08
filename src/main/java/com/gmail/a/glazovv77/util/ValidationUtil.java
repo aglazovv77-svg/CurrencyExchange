@@ -80,11 +80,16 @@ public final class ValidationUtil {
             throw new ValidationException("Коды валют пары отсутствуют в адресе");
         }
 
-        String pair = pathInfo.replace("/", "").toUpperCase();
-
-        if (pair.length() != 6) {
-            throw new ValidationException("Некорректная валютная пара");
+        if (!pathInfo.matches("/[A-Z]{6}")) {
+            throw new ValidationException("Коды валют должны состоять из шести заглавных букв латинского алфавита");
         }
+
+        String pair = pathInfo.substring(1);
+        String baseCode = pair.substring(0, 3);
+        String targetCode = pair.substring(3, 6);
+
+        validateDifferentCurrencies(baseCode, targetCode);
+
         return pair;
     }
 
