@@ -4,6 +4,8 @@ import com.gmail.a.glazovv77.dao.CurrencyDao;
 import com.gmail.a.glazovv77.dao.ExchangeRateDao;
 import com.gmail.a.glazovv77.dao.JdbcCurrencyDao;
 import com.gmail.a.glazovv77.dao.JdbcExchangeRateDao;
+import com.gmail.a.glazovv77.service.CurrencyService;
+import com.gmail.a.glazovv77.service.ExchangeRateService;
 import com.gmail.a.glazovv77.service.ExchangeService;
 import com.gmail.a.glazovv77.config.ConnectionManager;
 import com.gmail.a.glazovv77.config.DatabaseInitializer;
@@ -19,6 +21,8 @@ public class AppContextListener implements ServletContextListener {
     private final CurrencyDao currencyDao = new JdbcCurrencyDao();
     private final ExchangeRateDao exchangeRateDao = new JdbcExchangeRateDao();
     private final ExchangeService exchangeService = new ExchangeService(currencyDao, exchangeRateDao);
+    private final CurrencyService currencyService = new CurrencyService(currencyDao);
+    private final ExchangeRateService exchangeRateService = new ExchangeRateService(currencyDao, exchangeRateDao);
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {
@@ -30,6 +34,8 @@ public class AppContextListener implements ServletContextListener {
         context.setAttribute("currencyDao", currencyDao);
         context.setAttribute("exchangeRateDao", exchangeRateDao);
         context.setAttribute("exchangeService", exchangeService);
+        context.setAttribute("currencyService", currencyService);
+        context.setAttribute("exchangeRateService", exchangeRateService);
     }
 
     @Override

@@ -4,8 +4,6 @@ import com.gmail.a.glazovv77.dto.CurrencyResponseDto;
 import com.gmail.a.glazovv77.dto.ErrorResponseDto;
 import com.gmail.a.glazovv77.exception.DuplicateResourceException;
 import com.gmail.a.glazovv77.exception.ValidationException;
-import com.gmail.a.glazovv77.mapper.CurrencyMapper;
-import com.gmail.a.glazovv77.model.Currency;
 import com.gmail.a.glazovv77.util.JsonUtil;
 
 import javax.servlet.annotation.WebServlet;
@@ -22,13 +20,8 @@ public class CurrenciesServlet extends BaseServlet {
             throws IOException {
 
         try {
-            List<Currency> currencies = currencyDao.findAll();
 
-            List<CurrencyResponseDto> currencyResponseDtos =
-                    currencies.stream()
-                            .map(CurrencyMapper::toDto)
-                            .toList();
-
+            List<CurrencyResponseDto> currencyResponseDtos = currencyService.getAllCurrencies();
             JsonUtil.writeJson(response, currencyResponseDtos);
 
         } catch (Exception e) {
@@ -50,32 +43,10 @@ public class CurrenciesServlet extends BaseServlet {
             String name = request.getParameter("name");
             String sign = request.getParameter("sign");
 
-            if (code != null) {
-                code = code.trim().toUpperCase();
-            }
-
-            if (code == null || name == null || sign == null
-                    || code.isBlank()
-                    || name.isBlank()
-                    || sign.isBlank()) {
-
-                throw new ValidationException("Отсутствует нужное поле формы");
-            }
-
-            if (!code.matches("[A-Z]{3}")) {
-                throw new ValidationException("Код валюты должен состоять из 3 латинских букв");
-            }
-
-            if (currencyDao.findByCode(code).isPresent()) {
-                throw new DuplicateResourceException("Валюта с таким кодом уже существует");
-            }
-
-            Currency currency = buildCurrency(code, name, sign);
-            Currency savedCurrency = currencyDao.save(currency);
+            CurrencyResponseDto responseDto = currencyService.createCurrency(code, name, sign);
 
             response.setStatus(HttpServletResponse.SC_CREATED);
-
-            JsonUtil.writeJson(response, CurrencyMapper.toDto(savedCurrency));
+            JsonUtil.writeJson(response, responseDto);
 
         } catch (ValidationException e) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
@@ -99,9 +70,5 @@ public class CurrenciesServlet extends BaseServlet {
                     response,
                     new ErrorResponseDto("Ошибка сервера"));
         }
-    }
-
-    private Currency buildCurrency(String code, String name, String sign) {
-        return new Currency(null, code, name, sign);
     }
 }

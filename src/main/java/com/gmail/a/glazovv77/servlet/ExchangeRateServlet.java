@@ -4,10 +4,6 @@ import com.gmail.a.glazovv77.dto.ErrorResponseDto;
 import com.gmail.a.glazovv77.dto.ExchangeRateResponseDto;
 import com.gmail.a.glazovv77.exception.ResourceNotFoundException;
 import com.gmail.a.glazovv77.exception.ValidationException;
-import com.gmail.a.glazovv77.mapper.CurrencyMapper;
-import com.gmail.a.glazovv77.model.Currency;
-import com.gmail.a.glazovv77.model.CurrencyPair;
-import com.gmail.a.glazovv77.model.ExchangeRate;
 import com.gmail.a.glazovv77.util.JsonUtil;
 
 import javax.servlet.ServletException;
@@ -16,8 +12,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.util.Optional;
-
 
 @WebServlet("/exchangeRate/*")
 public class ExchangeRateServlet extends BaseServlet {
@@ -27,21 +21,10 @@ public class ExchangeRateServlet extends BaseServlet {
                          HttpServletResponse response) throws IOException {
 
         try {
+
             String pair = getPair(request);
-            CurrencyPair currencies = getCurrencies(pair);
+            ExchangeRateResponseDto responseDto = exchangeRateService.getExchangeRate(pair);
 
-            Currency baseCurrency = currencies.baseCurrency();
-            Currency targetCurrency = currencies.targetCurrency();
-
-            ExchangeRate exchangeRate = exchangeRateDao
-                    .findByCurrencies(
-                            baseCurrency.getId(),
-                            targetCurrency.getId())
-                    .orElseThrow(
-                            () -> new ResourceNotFoundException("Обменный курс не найден"));
-
-            ExchangeRateResponseDto responseDto =
-                    buildResponse(exchangeRate);
             JsonUtil.writeJson(response, responseDto);
 
         } catch (ValidationException e) {
@@ -88,14 +71,7 @@ public class ExchangeRateServlet extends BaseServlet {
             String pair = getPair(request);
             BigDecimal rate = getRate(request);
 
-            CurrencyPair currencies = getCurrencies(pair);
-            Currency baseCurrency = currencies.baseCurrency();
-            Currency targetCurrency = currencies.targetCurrency();
-
-            exchangeRateDao.updateRate(baseCurrency.getId(), targetCurrency.getId(), rate);
-            ExchangeRate updatedExchangeRate =
-                    exchangeRateDao.findByCurrencies(baseCurrency.getId(), targetCurrency.getId()).orElseThrow();
-            ExchangeRateResponseDto responseDto = buildResponse(updatedExchangeRate);
+            ExchangeRateResponseDto responseDto = exchangeRateService.updateExchangeRate(pair, rate);
 
             response.setStatus(HttpServletResponse.SC_OK);
             JsonUtil.writeJson(response, responseDto);
@@ -122,33 +98,6 @@ public class ExchangeRateServlet extends BaseServlet {
                     response,
                     new ErrorResponseDto("Ошибка сервера"));
         }
-    }
-
-    private ExchangeRateResponseDto buildResponse(ExchangeRate exchangeRate) {
-
-        return new ExchangeRateResponseDto(
-                exchangeRate.getId(),
-                CurrencyMapper.toDto(exchangeRate.getBaseCurrency()),
-                CurrencyMapper.toDto(exchangeRate.getTargetCurrency()),
-                exchangeRate.getRate()
-        );
-    }
-
-    private CurrencyPair getCurrencies(String pair) {
-
-        String baseCode = pair.substring(0, 3);
-        String targetCode = pair.substring(3, 6);
-
-        Optional<Currency> baseCurrency =
-                currencyDao.findByCode(baseCode);
-
-        Optional<Currency> targetCurrency =
-                currencyDao.findByCode(targetCode);
-
-        if (baseCurrency.isEmpty() || targetCurrency.isEmpty()) {
-            throw new ResourceNotFoundException("Валюта не найдена");
-        }
-        return new CurrencyPair(baseCurrency.get(), targetCurrency.get());
     }
 
     private String getPair(HttpServletRequest request) {
@@ -196,7 +145,6 @@ public class ExchangeRateServlet extends BaseServlet {
         if (rate.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ValidationException("Rate должен быть положительным");
         }
-
         return rate;
     }
 }
