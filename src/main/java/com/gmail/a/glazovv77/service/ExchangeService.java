@@ -5,7 +5,6 @@ import com.gmail.a.glazovv77.dao.ExchangeRateDao;
 import com.gmail.a.glazovv77.dto.ExchangeResponseDto;
 import com.gmail.a.glazovv77.exception.ExchangeRateNotFoundException;
 import com.gmail.a.glazovv77.exception.ResourceNotFoundException;
-import com.gmail.a.glazovv77.exception.ValidationException;
 import com.gmail.a.glazovv77.mapper.CurrencyMapper;
 import com.gmail.a.glazovv77.model.Currency;
 import com.gmail.a.glazovv77.model.ExchangeRate;
@@ -31,6 +30,10 @@ public class ExchangeService {
     public ExchangeResponseDto exchange(String from, String to, String amountString) {
 
         ValidationUtil.validateExchangeParameters(from, to, amountString);
+
+        ValidationUtil.validateCurrencyCode(from);
+        ValidationUtil.validateCurrencyCode(to);
+
         ValidationUtil.validateDifferentCurrencies(from, to);
 
         BigDecimal amount = ValidationUtil.validateAmount(amountString);

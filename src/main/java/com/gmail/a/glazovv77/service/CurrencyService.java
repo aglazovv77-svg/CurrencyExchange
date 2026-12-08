@@ -4,7 +4,6 @@ import com.gmail.a.glazovv77.dao.CurrencyDao;
 import com.gmail.a.glazovv77.dto.CurrencyResponseDto;
 import com.gmail.a.glazovv77.exception.DuplicateResourceException;
 import com.gmail.a.glazovv77.exception.ResourceNotFoundException;
-import com.gmail.a.glazovv77.exception.ValidationException;
 import com.gmail.a.glazovv77.mapper.CurrencyMapper;
 import com.gmail.a.glazovv77.model.Currency;
 import com.gmail.a.glazovv77.util.ValidationUtil;
