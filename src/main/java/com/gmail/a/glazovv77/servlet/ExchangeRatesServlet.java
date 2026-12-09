@@ -1,16 +1,28 @@
 package com.gmail.a.glazovv77.servlet;
 
 import com.gmail.a.glazovv77.dto.ExchangeRateResponseDto;
+import com.gmail.a.glazovv77.service.ExchangeRateService;
 import com.gmail.a.glazovv77.util.JsonUtil;
 
 import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 
 @WebServlet("/exchangeRates")
-public class ExchangeRatesServlet extends BaseServlet {
+public class ExchangeRatesServlet extends HttpServlet {
+
+    private ExchangeRateService exchangeRateService;
+
+    @Override
+    public void init() {
+
+        exchangeRateService =
+                (ExchangeRateService) getServletContext()
+                        .getAttribute("exchangeRateService");
+    }
 
     @Override
     protected void doGet(HttpServletRequest request,
