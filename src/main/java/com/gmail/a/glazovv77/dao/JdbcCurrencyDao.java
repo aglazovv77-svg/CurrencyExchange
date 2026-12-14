@@ -10,18 +10,19 @@ import java.util.Optional;
 
 public class JdbcCurrencyDao implements CurrencyDao {
 
-    private static final String FIND_ALL = "SELECT * FROM currencies";
-    private static final String FIND_BY_CODE = "SELECT * FROM currencies WHERE code = ?";
-    private static final String SAVE = "INSERT INTO currencies (code, full_name, sign) VALUES (?, ?, ?)";
-    public static final String FIND_BY_ID = "SELECT * FROM currencies WHERE id = ?";
-
     @Override
     public List<Currency> findAll() {
+
+        String findAll = """
+        SELECT *
+        FROM currencies
+        """;
+
         List<Currency> currencies = new ArrayList<>();
 
         try (Connection connection = ConnectionManager.get();
              PreparedStatement preparedStatement =
-                     connection.prepareStatement(FIND_ALL)) {
+                     connection.prepareStatement(findAll)) {
 
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
 
@@ -38,9 +39,15 @@ public class JdbcCurrencyDao implements CurrencyDao {
     @Override
     public Optional<Currency> findByCode(String code) {
 
+        String findByCode = """
+        SELECT *
+        FROM currencies
+        WHERE code = ?
+        """;
+
         try (Connection connection = ConnectionManager.get();
              PreparedStatement preparedStatement =
-                     connection.prepareStatement(FIND_BY_CODE)) {
+                     connection.prepareStatement(findByCode)) {
 
             preparedStatement.setString(1, code);
 
@@ -60,9 +67,15 @@ public class JdbcCurrencyDao implements CurrencyDao {
     @Override
     public Currency save(Currency entity) {
 
+        String save = """
+        INSERT INTO currencies
+        (code, full_name, sign)
+        VALUES (?, ?, ?)
+        """;
+
         try (Connection connection = ConnectionManager.get();
              PreparedStatement preparedStatement =
-                     connection.prepareStatement(SAVE,
+                     connection.prepareStatement(save,
                              Statement.RETURN_GENERATED_KEYS)) {
 
             preparedStatement.setString(1, entity.getCode());
@@ -91,9 +104,15 @@ public class JdbcCurrencyDao implements CurrencyDao {
     @Override
     public Optional<Currency> findById(Long id) {
 
+        String findById = """
+        SELECT *
+        FROM currencies
+        WHERE id = ?
+        """;
+
         try (Connection connection = ConnectionManager.get();
              PreparedStatement preparedStatement =
-                     connection.prepareStatement(FIND_BY_ID)) {
+                     connection.prepareStatement(findById)) {
 
             preparedStatement.setLong(1, id);
 

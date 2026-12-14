@@ -27,14 +27,14 @@ public class CurrencyService {
 
     public CurrencyResponseDto createCurrency(String code, String name, String sign) {
 
-        code = normalizeCode(code);
-        validateCurrency(code, name, sign);
+        String normalizedCode = normalizeCode(code);
+        ValidationUtil.validateCurrency(normalizedCode, name, sign);
 
-        if (currencyDao.findByCode(code).isPresent()) {
+        if (currencyDao.findByCode(normalizedCode).isPresent()) {
             throw new DuplicateResourceException("Валюта с таким кодом уже существует");
         }
 
-        Currency currency = new Currency(null, code, name, sign);
+        Currency currency = new Currency(null, normalizedCode, name, sign);
         Currency savedCurrency = currencyDao.save(currency);
 
         return CurrencyMapper.toDto(savedCurrency);
@@ -42,10 +42,10 @@ public class CurrencyService {
 
     public CurrencyResponseDto getCurrencyByCode(String code) {
 
-        code = normalizeCode(code);
-        ValidationUtil.validateCurrencyCode(code);
+        String normalizedCode = normalizeCode(code);
+        ValidationUtil.validateCurrencyCode(normalizedCode);
 
-        Currency currency = currencyDao.findByCode(code)
+        Currency currency = currencyDao.findByCode(normalizedCode)
                 .orElseThrow(() -> new ResourceNotFoundException("Валюта не найдена"));
 
         return CurrencyMapper.toDto(currency);
@@ -57,11 +57,5 @@ public class CurrencyService {
             return null;
         }
         return code.trim();
-    }
-
-    private void validateCurrency(String code, String name, String sign) {
-
-        ValidationUtil.validateRequiredFields(code, name, sign);
-        ValidationUtil.validateCurrencyCode(code);
     }
 }

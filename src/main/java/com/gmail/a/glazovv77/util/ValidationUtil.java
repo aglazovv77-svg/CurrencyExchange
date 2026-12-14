@@ -102,4 +102,10 @@ public final class ValidationUtil {
             }
         }
     }
+
+    public static void validateCurrency(String code, String name, String sign) {
+
+        ValidationUtil.validateRequiredFields(code, name, sign);
+        ValidationUtil.validateCurrencyCode(code);
+    }
 }

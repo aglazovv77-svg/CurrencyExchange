@@ -32,12 +32,10 @@ public class ExchangeRateService {
         Currency baseCurrency = currencies.baseCurrency();
         Currency targetCurrency = currencies.targetCurrency();
 
-        ExchangeRate exchangeRate = exchangeRateDao
-                .findByCurrencies(
+        ExchangeRate exchangeRate = exchangeRateDao.findByCurrencies(
                         baseCurrency.getId(),
                         targetCurrency.getId())
-                .orElseThrow(
-                        () -> new ResourceNotFoundException("Обменный курс не найден"));
+                        .orElseThrow(() -> new ResourceNotFoundException("Обменный курс не найден"));
 
         return buildResponse(exchangeRate);
     }
@@ -92,6 +90,9 @@ public class ExchangeRateService {
         CurrencyPair currencies = getCurrencies(pair);
         Currency baseCurrency = currencies.baseCurrency();
         Currency targetCurrency = currencies.targetCurrency();
+
+        exchangeRateDao.findByCurrencies(baseCurrency.getId(), targetCurrency.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Валютная пара отсутствует в базе"));
 
         exchangeRateDao.updateRate(baseCurrency.getId(), targetCurrency.getId(), rate);
 

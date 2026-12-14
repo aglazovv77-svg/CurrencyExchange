@@ -13,52 +13,32 @@ import java.util.Optional;
 
 public class JdbcExchangeRateDao implements ExchangeRateDao {
 
-    private static final String SELECT_WITH_CURRENCIES =
-            " SELECT er.id AS exchange_rate_id, " +
-                    " bc.id AS base_currency_id, " +
-                    " bc.code AS base_currency_code, " +
-                    " bc.full_name AS base_currency_name, " +
-                    " bc.sign AS base_currency_sign, " +
-                    " tc.id AS target_currency_id, " +
-                    " tc.code AS target_currency_code, " +
-                    " tc.full_name AS target_currency_name, " +
-                    " tc.sign AS target_currency_sign, " +
-                    " er.rate " +
-                    " FROM exchange_rates er " +
-                    " JOIN currencies bc ON er.base_currency_id = bc.id " +
-                    " JOIN currencies tc ON er.target_currency_id = tc.id ";
-
-
-    private static final String FIND_ALL = SELECT_WITH_CURRENCIES;
-
-    private static final String FIND_BY_CURRENCIES = SELECT_WITH_CURRENCIES +
-                    " WHERE er.base_currency_id = ? " +
-                    " AND er.target_currency_id = ? ";
-
-    private static final String FIND_BY_ID = SELECT_WITH_CURRENCIES + "WHERE er.id = ? ";
-
-    private static final String SAVE =
-            "INSERT INTO exchange_rates" +
-                    "       (base_currency_id, " +
-                    "       target_currency_id, " +
-                    "       rate) " +
-                    "       VALUES (?, ?, ?) ";
-
-    private static final String UPDATE_RATE =
-            "UPDATE exchange_rates " +
-                    "       SET rate = ? " +
-                    "       WHERE base_currency_id = ? " +
-                    "       AND target_currency_id = ? ";
+    private static final String SELECT_WITH_CURRENCIES = """
+        SELECT er.id AS exchange_rate_id,
+               bc.id AS base_currency_id,
+               bc.code AS base_currency_code,
+               bc.full_name AS base_currency_name,
+               bc.sign AS base_currency_sign,
+               tc.id AS target_currency_id,
+               tc.code AS target_currency_code,
+               tc.full_name AS target_currency_name,
+               tc.sign AS target_currency_sign,
+               er.rate
+        FROM exchange_rates er
+        JOIN currencies bc ON er.base_currency_id = bc.id
+        JOIN currencies tc ON er.target_currency_id = tc.id
+        """;
 
     @Override
     public List<ExchangeRate> findAll() {
 
-        List<ExchangeRate> exchangeRates =
-                new ArrayList<>();
+        String findAll = SELECT_WITH_CURRENCIES;
+
+        List<ExchangeRate> exchangeRates = new ArrayList<>();
 
         try (Connection connection = ConnectionManager.get();
              PreparedStatement preparedStatement =
-                     connection.prepareStatement(FIND_ALL)) {
+                     connection.prepareStatement(findAll)) {
 
             try(ResultSet resultSet = preparedStatement.executeQuery()) {
 
@@ -75,13 +55,16 @@ public class JdbcExchangeRateDao implements ExchangeRateDao {
     }
 
     @Override
-    public Optional<ExchangeRate> findByCurrencies(
-            Long baseCurrencyId,
-            Long targetCurrencyId) {
+    public Optional<ExchangeRate> findByCurrencies(Long baseCurrencyId, Long targetCurrencyId) {
+
+        String findByCurrencies = SELECT_WITH_CURRENCIES + """
+        WHERE er.base_currency_id = ?
+          AND er.target_currency_id = ?
+        """;
 
         try (Connection connection = ConnectionManager.get();
              PreparedStatement preparedStatement =
-                     connection.prepareStatement(FIND_BY_CURRENCIES)) {
+                     connection.prepareStatement(findByCurrencies)) {
 
             preparedStatement.setLong(1, baseCurrencyId);
             preparedStatement.setLong(2, targetCurrencyId);
@@ -106,9 +89,17 @@ public class JdbcExchangeRateDao implements ExchangeRateDao {
     @Override
     public ExchangeRate save(ExchangeRate entity) {
 
+        String save = """
+        INSERT INTO exchange_rates
+               (base_currency_id,
+                target_currency_id,
+                rate)
+        VALUES (?, ?, ?)
+        """;
+
         try (Connection connection = ConnectionManager.get();
              PreparedStatement preparedStatement = connection.prepareStatement(
-                     SAVE,
+                     save,
                      Statement.RETURN_GENERATED_KEYS)) {
 
             preparedStatement.setLong(1, entity.getBaseCurrency().getId());
@@ -137,19 +128,22 @@ public class JdbcExchangeRateDao implements ExchangeRateDao {
     @Override
     public void updateRate(Long baseCurrencyId, Long targetCurrencyId, BigDecimal rate) {
 
+        String updateRate = """
+        UPDATE exchange_rates
+        SET rate = ?
+        WHERE base_currency_id = ?
+          AND target_currency_id = ?
+        """;
+
         try (Connection connection = ConnectionManager.get();
              PreparedStatement preparedStatement =
-                     connection.prepareStatement(UPDATE_RATE)) {
+                     connection.prepareStatement(updateRate)) {
 
             preparedStatement.setBigDecimal(1, rate);
             preparedStatement.setLong(2, baseCurrencyId);
             preparedStatement.setLong(3, targetCurrencyId);
 
-            int affectedRows = preparedStatement.executeUpdate();
-
-            if (affectedRows == 0) {
-                throw new ResourceNotFoundException("Валютная пара отсутствует в базе");
-            }
+            preparedStatement.executeUpdate();
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -159,8 +153,12 @@ public class JdbcExchangeRateDao implements ExchangeRateDao {
     @Override
     public Optional<ExchangeRate> findById(Long id) {
 
+        String findById = SELECT_WITH_CURRENCIES + """
+        WHERE er.id = ?
+        """;
+
         try (Connection connection = ConnectionManager.get();
-             PreparedStatement preparedStatement = connection.prepareStatement(FIND_BY_ID)) {
+             PreparedStatement preparedStatement = connection.prepareStatement(findById)) {
 
             preparedStatement.setLong(1, id);
 
