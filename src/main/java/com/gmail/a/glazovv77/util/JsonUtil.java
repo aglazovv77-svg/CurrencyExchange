@@ -1,17 +1,16 @@
 package com.gmail.a.glazovv77.util;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.experimental.UtilityClass;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
+@UtilityClass
 public final class JsonUtil {
 
     private static final ObjectMapper OBJECT_MAPPER =
             new ObjectMapper();
-
-    private JsonUtil() {
-    }
 
     public static void writeJson(HttpServletResponse response, Object object)
             throws IOException {

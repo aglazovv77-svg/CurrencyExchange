@@ -2,11 +2,10 @@ package com.gmail.a.glazovv77.mapper;
 
 import com.gmail.a.glazovv77.dto.CurrencyResponseDto;
 import com.gmail.a.glazovv77.model.Currency;
+import lombok.experimental.UtilityClass;
 
+@UtilityClass
 public class CurrencyMapper {
-
-    private CurrencyMapper() {
-    }
 
     public static CurrencyResponseDto toDto(Currency currency) {
         return new CurrencyResponseDto(

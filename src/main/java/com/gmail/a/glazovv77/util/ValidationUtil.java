@@ -1,13 +1,12 @@
 package com.gmail.a.glazovv77.util;
 
 import com.gmail.a.glazovv77.exception.ValidationException;
+import lombok.experimental.UtilityClass;
 
 import java.math.BigDecimal;
 
+@UtilityClass
 public final class ValidationUtil {
-
-    private ValidationUtil() {
-    }
 
     public static void validateCurrencyCode(String code) {
 

@@ -9,11 +9,13 @@ import com.gmail.a.glazovv77.mapper.CurrencyMapper;
 import com.gmail.a.glazovv77.model.Currency;
 import com.gmail.a.glazovv77.model.ExchangeRate;
 import com.gmail.a.glazovv77.util.ValidationUtil;
+import lombok.RequiredArgsConstructor;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Optional;
 
+@RequiredArgsConstructor
 public class ExchangeService {
 
     private static final int EXCHANGE_RATE_SCALE = 6;
@@ -21,11 +23,6 @@ public class ExchangeService {
 
     private final CurrencyDao currencyDao;
     private final ExchangeRateDao exchangeRateDao;
-
-    public ExchangeService(CurrencyDao currencyDao, ExchangeRateDao exchangeRateDao) {
-        this.currencyDao = currencyDao;
-        this.exchangeRateDao = exchangeRateDao;
-    }
 
     public ExchangeResponseDto exchange(String from, String to, String amountString) {
 

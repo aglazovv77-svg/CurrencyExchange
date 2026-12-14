@@ -7,16 +7,14 @@ import com.gmail.a.glazovv77.exception.ResourceNotFoundException;
 import com.gmail.a.glazovv77.mapper.CurrencyMapper;
 import com.gmail.a.glazovv77.model.Currency;
 import com.gmail.a.glazovv77.util.ValidationUtil;
+import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
+@RequiredArgsConstructor
 public class CurrencyService {
 
     private final CurrencyDao currencyDao;
-
-    public CurrencyService(CurrencyDao currencyDao) {
-        this.currencyDao = currencyDao;
-    }
 
     public List<CurrencyResponseDto> getAllCurrencies() {
         return currencyDao.findAll().

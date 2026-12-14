@@ -10,20 +10,17 @@ import com.gmail.a.glazovv77.model.Currency;
 import com.gmail.a.glazovv77.model.CurrencyPair;
 import com.gmail.a.glazovv77.model.ExchangeRate;
 import com.gmail.a.glazovv77.util.ValidationUtil;
+import lombok.RequiredArgsConstructor;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
+@RequiredArgsConstructor
 public class ExchangeRateService {
 
     private final CurrencyDao currencyDao;
     private final ExchangeRateDao exchangeRateDao;
-
-    public ExchangeRateService(CurrencyDao currencyDao, ExchangeRateDao exchangeRateDao) {
-        this.currencyDao = currencyDao;
-        this.exchangeRateDao = exchangeRateDao;
-    }
 
     public ExchangeRateResponseDto getExchangeRate(String pair) {
 
