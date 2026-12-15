@@ -1,7 +1,9 @@
 package com.gmail.a.glazovv77.dao;
 
+import com.gmail.a.glazovv77.exception.ResourceNotFoundException;
+import com.gmail.a.glazovv77.model.Currency;
 import com.gmail.a.glazovv77.model.ExchangeRate;
-import com.gmail.a.glazovv77.util.ConnectionManager;
+import com.gmail.a.glazovv77.config.ConnectionManager;
 
 import java.math.BigDecimal;
 import java.sql.*;
@@ -11,49 +13,40 @@ import java.util.Optional;
 
 public class JdbcExchangeRateDao implements ExchangeRateDao {
 
-    private static final String FIND_ALL =
-            "SELECT * FROM exchange_rates";
-
-    private static final String FIND_BY_CURRENCIES =
-            "SELECT *" +
-                    "        FROM exchange_rates " +
-                    "        WHERE base_currency_id = ? " +
-                    "          AND target_currency_id = ?";
-
-    private static final String SAVE =
-            "INSERT INTO exchange_rates" +
-                    "       (base_currency_id, " +
-                    "       target_currency_id, " +
-                    "       rate) " +
-                    "       VALUES (?, ?, ?) ";
-
-    private static final String UPDATE_RATE =
-            "UPDATE exchange_rates " +
-                    "       SET rate = ? " +
-                    "       WHERE base_currency_id = ? " +
-                    "       AND target_currency_id = ? ";
-
-    public static final String FIND_BY_ID =
-            "SELECT * FROM exchange_rates " +
-                    "      WHERE id = ? ";
-
+    private static final String SELECT_WITH_CURRENCIES = """
+        SELECT er.id AS exchange_rate_id,
+               bc.id AS base_currency_id,
+               bc.code AS base_currency_code,
+               bc.full_name AS base_currency_name,
+               bc.sign AS base_currency_sign,
+               tc.id AS target_currency_id,
+               tc.code AS target_currency_code,
+               tc.full_name AS target_currency_name,
+               tc.sign AS target_currency_sign,
+               er.rate
+        FROM exchange_rates er
+        JOIN currencies bc ON er.base_currency_id = bc.id
+        JOIN currencies tc ON er.target_currency_id = tc.id
+        """;
 
     @Override
     public List<ExchangeRate> findAll() {
 
-        List<ExchangeRate> exchangeRates =
-                new ArrayList<>();
+        String findAll = SELECT_WITH_CURRENCIES;
+
+        List<ExchangeRate> exchangeRates = new ArrayList<>();
 
         try (Connection connection = ConnectionManager.get();
              PreparedStatement preparedStatement =
-                     connection.prepareStatement(FIND_ALL)) {
+                     connection.prepareStatement(findAll)) {
 
-            ResultSet resultSet = preparedStatement.executeQuery();
+            try(ResultSet resultSet = preparedStatement.executeQuery()) {
 
-            while (resultSet.next()) {
-                exchangeRates.add(
-                        buildExchangeRate(resultSet)
-                );
+                while (resultSet.next()) {
+                    exchangeRates.add(
+                            buildExchangeRate(resultSet)
+                    );
+                }
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -62,24 +55,28 @@ public class JdbcExchangeRateDao implements ExchangeRateDao {
     }
 
     @Override
-    public Optional<ExchangeRate> findByCurrencies(
-            Long baseCurrencyId,
-            Long targetCurrencyId) {
+    public Optional<ExchangeRate> findByCurrencies(Long baseCurrencyId, Long targetCurrencyId) {
+
+        String findByCurrencies = SELECT_WITH_CURRENCIES + """
+        WHERE er.base_currency_id = ?
+          AND er.target_currency_id = ?
+        """;
 
         try (Connection connection = ConnectionManager.get();
              PreparedStatement preparedStatement =
-                     connection.prepareStatement(FIND_BY_CURRENCIES)) {
+                     connection.prepareStatement(findByCurrencies)) {
 
             preparedStatement.setLong(1, baseCurrencyId);
             preparedStatement.setLong(2, targetCurrencyId);
 
-            ResultSet resultSet = preparedStatement.executeQuery();
+            try(ResultSet resultSet = preparedStatement.executeQuery()) {
 
-            if (resultSet.next()) {
+                if (resultSet.next()) {
 
-                return Optional.of(
-                        buildExchangeRate(resultSet)
-                );
+                    return Optional.of(
+                            buildExchangeRate(resultSet)
+                    );
+                }
             }
             return Optional.empty();
 
@@ -92,26 +89,36 @@ public class JdbcExchangeRateDao implements ExchangeRateDao {
     @Override
     public ExchangeRate save(ExchangeRate entity) {
 
+        String save = """
+        INSERT INTO exchange_rates
+               (base_currency_id,
+                target_currency_id,
+                rate)
+        VALUES (?, ?, ?)
+        """;
+
         try (Connection connection = ConnectionManager.get();
              PreparedStatement preparedStatement = connection.prepareStatement(
-                     SAVE,
+                     save,
                      Statement.RETURN_GENERATED_KEYS)) {
 
-            preparedStatement.setLong(1, entity.getBaseCurrencyId());
-            preparedStatement.setLong(2, entity.getTargetCurrencyId());
+            preparedStatement.setLong(1, entity.getBaseCurrency().getId());
+            preparedStatement.setLong(2, entity.getTargetCurrency().getId());
             preparedStatement.setBigDecimal(3, entity.getRate());
 
             preparedStatement.executeUpdate();
 
-            ResultSet generatedKeys = preparedStatement.getGeneratedKeys();
+            try(ResultSet generatedKeys = preparedStatement.getGeneratedKeys()) {
 
-            if (!generatedKeys.next()) {
-                throw new RuntimeException("Failed to retrieve generated id");
+                if (!generatedKeys.next()) {
+                    throw new RuntimeException("Failed to retrieve generated id");
+                }
+                return new ExchangeRate(
+                        generatedKeys.getLong(1),
+                        entity.getBaseCurrency(),
+                        entity.getTargetCurrency(),
+                        entity.getRate());
             }
-
-            entity.setId(generatedKeys.getLong(1));
-
-            return entity;
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -121,9 +128,16 @@ public class JdbcExchangeRateDao implements ExchangeRateDao {
     @Override
     public void updateRate(Long baseCurrencyId, Long targetCurrencyId, BigDecimal rate) {
 
+        String updateRate = """
+        UPDATE exchange_rates
+        SET rate = ?
+        WHERE base_currency_id = ?
+          AND target_currency_id = ?
+        """;
+
         try (Connection connection = ConnectionManager.get();
              PreparedStatement preparedStatement =
-                     connection.prepareStatement(UPDATE_RATE)) {
+                     connection.prepareStatement(updateRate)) {
 
             preparedStatement.setBigDecimal(1, rate);
             preparedStatement.setLong(2, baseCurrencyId);
@@ -139,17 +153,22 @@ public class JdbcExchangeRateDao implements ExchangeRateDao {
     @Override
     public Optional<ExchangeRate> findById(Long id) {
 
+        String findById = SELECT_WITH_CURRENCIES + """
+        WHERE er.id = ?
+        """;
+
         try (Connection connection = ConnectionManager.get();
-            PreparedStatement preparedStatement = connection.prepareStatement(FIND_BY_ID)) {
+             PreparedStatement preparedStatement = connection.prepareStatement(findById)) {
 
             preparedStatement.setLong(1, id);
 
-            ResultSet resultSet = preparedStatement.executeQuery();
+            try(ResultSet resultSet = preparedStatement.executeQuery()) {
 
-            if(resultSet.next()) {
-                return Optional.of(
-                        buildExchangeRate(resultSet)
-                );
+                if (resultSet.next()) {
+                    return Optional.of(
+                            buildExchangeRate(resultSet)
+                    );
+                }
             }
 
         } catch (SQLException e) {
@@ -162,10 +181,24 @@ public class JdbcExchangeRateDao implements ExchangeRateDao {
     private ExchangeRate buildExchangeRate(ResultSet resultSet)
             throws SQLException {
 
-        return new ExchangeRate(
-                resultSet.getLong("id"),
+        Currency baseCurrency = new Currency(
                 resultSet.getLong("base_currency_id"),
+                resultSet.getString("base_currency_code"),
+                resultSet.getString("base_currency_name"),
+                resultSet.getString("base_currency_sign")
+        );
+
+        Currency targetCurrency = new Currency(
                 resultSet.getLong("target_currency_id"),
+                resultSet.getString("target_currency_code"),
+                resultSet.getString("target_currency_name"),
+                resultSet.getString("target_currency_sign")
+        );
+
+        return new ExchangeRate(
+                resultSet.getLong("exchange_rate_id"),
+                baseCurrency,
+                targetCurrency,
                 resultSet.getBigDecimal("rate")
         );
     }

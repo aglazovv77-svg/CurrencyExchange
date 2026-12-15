@@ -20,6 +20,60 @@ This project was developed as part of a Java Backend learning course and demonst
 - JDK 17
 - Apache Tomcat 9.0.122
 
+## Environment Variables
+
+These variables are required for application startup.
+
+The application uses the following environment variables:
+
+| Variable | Description |
+|-----------|-------------|
+| DB_PATH | Path to SQLite database |
+| DB_POOL_SIZE | HikariCP connection pool size |
+
+For Tomcat deployment these variables are configured in:
+
+```bash
+/opt/apache-tomcat-9.0.122/bin/setenv.sh
+```
+
+Example:
+
+```bash
+#!/bin/sh
+
+export DB_PATH=data/currency_exchange.db
+export DB_POOL_SIZE=5
+```
+
+## Deploy
+
+Build WAR:
+
+```bash
+mvn clean package
+```
+
+Generated artifact:
+
+```text
+target/CurrencyExchange.war
+```
+
+Copy WAR to server:
+
+```bash
+cp target/CurrencyExchange.war /opt/apache-tomcat-9.0.122/webapps/
+
+Restart Tomcat:
+
+```bash
+cd /opt/apache-tomcat-9.0.122/bin
+
+./shutdown.sh
+./startup.sh
+```
+
 ## Architecture
 
 ```text
@@ -58,9 +112,11 @@ SQLite
 
 2. Configure Apache Tomcat 9.0.122
 
-3. Run application
+3. Configure environment variables
 
-4. Open:
+4. Start Tomcat
+
+5. Open:
 
 ```text
 http://localhost:8080/CurrencyExchange/
@@ -157,22 +213,6 @@ src/main/java/com/gmail/a/glazovv77
 ├── service
 ├── servlet
 └── util
-```
-
-## Build
-
-Build the project using Maven:
-
-```bash
-mvn clean package
-```
-
-## Deployment
-
-Deploy the generated WAR file to Apache Tomcat:
-
-```text
-target/CurrencyExchange.war
 ```
 
 ## Screenshots
